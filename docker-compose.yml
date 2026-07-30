@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: rbac
+      POSTGRES_PASSWORD: rbac
+      POSTGRES_DB: rbac
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Без healthcheck приложение стартует раньше готовности базы и падает на
+    # первом же подключении. depends_on без condition этого не решает.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rbac -d rbac"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://rbac:rbac@db:5432/rbac
+      JWT_SECRET: dev-secret-change-me-in-production-32+
+      JWT_TTL_MINUTES: 60
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

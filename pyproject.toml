@@ -1,0 +1,31 @@
+[project]
+name = "rbac-auth"
+version = "0.1.0"
+description = "Собственная аутентификация и ролевая авторизация на FastAPI, без встроенных механизмов фреймворка"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "bcrypt>=4.1",
+    "pyjwt>=2.8",
+    "pydantic[email]>=2.7",
+]
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.29"]
+dev = ["pytest>=8", "pytest-asyncio>=1.0", "httpx>=0.27", "aiosqlite>=0.20"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# Без этого `pytest` из корня не находит пакет tests: editable-установка кладёт
+# в sys.path только rbac, а prepend-режим добавляет саму папку tests, не корень.
+pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["rbac*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
